@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <title>Para mi niña ❤️</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #000;
+      color: #fff;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Sección de la animación */
+    .scroll-section {
+      height: 400vh; /* controla qué tanto hay que scrollear */
+      position: relative;
+    }
+
+    .canvas-wrapper {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 100vw;
+      background: #000;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    canvas {
+      width: 100vw;      /* ancho pantalla */
+      height: auto;      /* mantiene proporción */
+      max-height: 100vh;
+      display: block;
+    }
+
+    .message {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      text-align: center;
+font-weight: 400;
+
+    font-family: "Roboto Slab", serif;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      color: #ffffff;
+
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      pointer-events: none;
+    }
+
+    .message.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+
+<body>
+
+  <section class="scroll-section">
+    <div class="canvas-wrapper">
+      <canvas id="cinnamonCanvas"></canvas>
+
+      <!-- PRIMER MENSAJE -->
+      <div id="message1" class="message">
+        <div>
+          <p>Hola mi Panquesito,</p>
+          <p>
+            Te quise hacer esta cartita por lo tanto que te amo.<br>
+            Gracias por ser parte tan importante de mi vida.
+          </p>
+          Eres la niña con la que siempre soñe, con quien siempre quise estar y a quien siempre he amado, eres el amor de mi vida y te amo con mi corazoncito
+        </div>
+      </div>
+
+      <!-- SEGUNDO MENSAJE (final) -->
+      <div id="message2" class="message">
+        <div>
+          <p>Te pido perdon por mis errores</p>
+          <p>
+            Pero pase lo que pase estare aqui contigo, esperandote, queriendote y amandote, me haces la persona mas feliz que existe
+          </p>
+          <p>Te amo 💖</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <script>
+    const frameCount = 100;
+
+    // frames/0001.webp ... frames/0100.webp
+    const currentFrame = index =>
+      `frames/${String(index).padStart(4, "0")}.webp`;
+
+    const canvas = document.getElementById("cinnamonCanvas");
+    const context = canvas.getContext("2d");
+    const images = [];
+    let loadedImages = 0;
+
+    const scrollSection = document.querySelector(".scroll-section");
+    const message1 = document.getElementById("message1");
+    const message2 = document.getElementById("message2");
+
+    function preloadImages() {
+      for (let i = 1; i <= frameCount; i++) {
+        const img = new Image();
+        img.src = currentFrame(i);
+        images[i] = img;
+
+        img.onload = () => {
+          loadedImages++;
+          if (loadedImages === 1) {
+            drawFrame(1);
+          }
+        };
+      }
+    }
+
+    function drawFrame(index) {
+      const img = images[index];
+      if (!img) return;
+
+      if (canvas.width !== img.width || canvas.height !== img.height) {
+        canvas.width = img.width;
+        canvas.height = img.height;
+      }
+
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(img, 0, 0);
+    }
+
+    function getScrollProgress() {
+      const rect = scrollSection.getBoundingClientRect();
+      const totalScroll = scrollSection.offsetHeight - window.innerHeight;
+      const scrolled = Math.min(totalScroll, Math.max(0, -rect.top));
+      return totalScroll > 0 ? scrolled / totalScroll : 0;
+    }
+
+    function onScroll() {
+      const progress = getScrollProgress();
+
+      const frameIndex =
+        Math.min(frameCount - 1, Math.floor(progress * frameCount)) + 1;
+      requestAnimationFrame(() => drawFrame(frameIndex));
+
+      // Rango donde se muestra el PRIMER texto
+      if (progress > 0.7 && progress <= 0.9) {
+        message1.classList.add("visible");
+      } else {
+        message1.classList.remove("visible");
+      }
+
+      // Rango final: se esconde el primero y aparece el SEGUNDO
+      if (progress > 0.9) {
+        message2.classList.add("visible");
+      } else {
+        message2.classList.remove("visible");
+      }
+    }
+
+    window.addEventListener("scroll", onScroll);
+    preloadImages();
+  </script>
+
+</body>
+</html>
